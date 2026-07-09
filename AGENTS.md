@@ -15,6 +15,30 @@ frontend is React 18 + Vite + TypeScript. See `package.json` for the full script
 
 Standard checks (defined in `package.json`): `npm run lint`, `npm run typecheck`, `npm run build`.
 
+### Platform targets (web / desktop / mobile)
+
+TeamChat ships from one React/Vite codebase to web, desktop, and mobile:
+
+| Target | Tooling | Key scripts |
+| --- | --- | --- |
+| Web | Vite | `npm run dev`, `npm run build` |
+| Windows/macOS/Linux desktop | Electron + electron-builder | `npm run desktop`, `npm run desktop:build:win` |
+| iOS / Android | Capacitor | `npm run mobile:add:android`, `npm run mobile:sync` |
+
+- **Electron entry point** is `electron/main.cjs` (CommonJS, since the package is `"type": "module"`).
+  It loads `dist/index.html` in production or `$VITE_DEV_SERVER_URL` in dev. Packaging config is the
+  `build` key in `package.json`. On a headless Linux box Electron logs harmless `bus.cc` / GPU warnings
+  and falls back to software rendering; a display (`DISPLAY`) is required to actually show a window.
+- **Capacitor** config is `capacitor.config.ts` (`webDir: "dist"`). The generated `android/` and `ios/`
+  folders are **gitignored** — regenerate with `npm run mobile:add:android` / `:ios`. `cap sync` copies
+  the latest `dist/` into them. Android needs the Android SDK; iOS needs macOS + Xcode + CocoaPods
+  (`cap add ios` / `sync` will warn and skip pod install on non-macOS hosts — this is expected).
+- **`vite.config.ts` uses `base: "./"`** so the production build works when loaded from `file://`
+  (Electron) and the native web view (Capacitor). Do not change this to an absolute base.
+- **`VITE_CONVEX_URL` is baked in at build time.** Packaged desktop/mobile apps that ship to real
+  devices must be built against a deployed Convex URL (`npx convex deploy`), not the local
+  `http://127.0.0.1:3210` dev deployment (a phone/other machine can't reach `127.0.0.1`).
+
 ### Non-obvious caveats
 
 - **Convex must run in anonymous mode.** `dev:backend` runs `CONVEX_AGENT_MODE=anonymous npx convex dev`,
