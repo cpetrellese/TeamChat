@@ -1,0 +1,31 @@
+appId: com.teamchat.app
+productName: TeamChat
+copyright: Copyright © TeamChat
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+asar: true
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: TeamChat-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: TeamChat
+mac:
+  target:
+    - dmg
+  category: public.app-category.social-networking
+linux:
+  target:
+    - AppImage
+  category: Network
