@@ -1,7 +1,8 @@
 .app {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 260px 1fr;
   height: 100vh;
+  height: 100dvh;
 }
 
 /* Join screen */
@@ -10,6 +11,8 @@
   align-items: center;
   justify-content: center;
   height: 100vh;
+  height: 100dvh;
+  padding: 20px;
   background: radial-gradient(circle at top, #2a2b3d, var(--bg));
 }
 
@@ -95,6 +98,17 @@ button:disabled {
   display: flex;
   flex-direction: column;
   padding: 16px 12px;
+  padding-top: calc(16px + env(safe-area-inset-top));
+  padding-left: calc(12px + env(safe-area-inset-left));
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 18px;
+  padding: 0 8px 16px;
 }
 
 .sidebar-header {
@@ -177,12 +191,27 @@ button:disabled {
 
 .chat-header {
   padding: 16px 20px;
+  padding-top: calc(16px + env(safe-area-inset-top));
   border-bottom: 1px solid var(--border);
   font-weight: 600;
   font-size: 16px;
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.menu-btn {
+  display: none;
+  background: transparent;
+  color: var(--text);
+  padding: 4px 8px;
+  margin: -4px 4px -4px -6px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.menu-btn:hover:not(:disabled) {
+  background: var(--panel);
 }
 
 .messages {
@@ -243,6 +272,7 @@ button:disabled {
   display: flex;
   gap: 10px;
   padding: 16px 20px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--border);
 }
 
@@ -254,24 +284,106 @@ button:disabled {
   padding: 12px 24px;
 }
 
+/* User badge (sidebar footer) */
 .user-badge {
-  position: absolute;
-  top: 12px;
-  right: 20px;
-  font-size: 13px;
-  color: var(--muted);
+  margin-top: 12px;
+  padding-top: 12px;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--border);
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.user-badge-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.user-avatar {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.user-name {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .signout {
+  flex-shrink: 0;
   background: var(--panel);
   color: var(--text);
   padding: 6px 12px;
+  font-size: 13px;
   border: 1px solid var(--border);
 }
 
 .signout:hover:not(:disabled) {
   background: var(--border);
+}
+
+/* Off-canvas backdrop (mobile only) */
+.backdrop {
+  display: none;
+}
+
+/* Responsive: phones / narrow windows */
+@media (max-width: 768px) {
+  .app {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 82%;
+    max-width: 320px;
+    z-index: 30;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .app.sidebar-open .sidebar {
+    transform: translateX(0);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .app.sidebar-open .backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }

@@ -45,15 +45,23 @@ function ChannelList({
   activeId,
   onSelect,
   onCreate,
+  displayName,
+  onSignOut,
 }: {
   channels: { _id: Id<"channels">; name: string }[];
   activeId: Id<"channels"> | null;
   onSelect: (id: Id<"channels">) => void;
   onCreate: (name: string) => void;
+  displayName: string;
+  onSignOut: () => void;
 }) {
   const [newChannel, setNewChannel] = useState("");
   return (
     <aside className="sidebar">
+      <div className="sidebar-brand">
+        <span className="brand-logo">💬</span>
+        TeamChat
+      </div>
       <div className="sidebar-header">Channels</div>
       <ul className="channel-list">
         {channels.map((c) => (
@@ -88,6 +96,19 @@ function ChannelList({
           +
         </button>
       </form>
+      <div className="user-badge">
+        <div className="user-badge-info">
+          <span className="user-avatar">
+            {displayName.charAt(0).toUpperCase()}
+          </span>
+          <span className="user-name" title={displayName}>
+            {displayName}
+          </span>
+        </div>
+        <button className="signout" onClick={onSignOut}>
+          Sign out
+        </button>
+      </div>
     </aside>
   );
 }
@@ -103,10 +124,12 @@ function ChatView({
   channelId,
   channelName,
   displayName,
+  onToggleSidebar,
 }: {
   channelId: Id<"channels">;
   channelName: string;
   displayName: string;
+  onToggleSidebar: () => void;
 }) {
   const messages = useQuery(api.messages.list, { channelId });
   const send = useMutation(api.messages.send);
@@ -120,6 +143,13 @@ function ChatView({
   return (
     <section className="chat">
       <header className="chat-header">
+        <button
+          className="menu-btn"
+          onClick={onToggleSidebar}
+          aria-label="Toggle channels"
+        >
+          ☰
+        </button>
         <span className="hash">#</span>
         {channelName}
       </header>
@@ -175,6 +205,7 @@ export default function App() {
   const ensureDefaults = useMutation(api.channels.ensureDefaults);
   const createChannel = useMutation(api.channels.create);
   const [activeId, setActiveId] = useState<Id<"channels"> | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     if (channels !== undefined && channels.length === 0) {
@@ -205,16 +236,32 @@ export default function App() {
     );
   }
 
+  const signOut = () => {
+    localStorage.removeItem(NAME_KEY);
+    setDisplayName(null);
+  };
+
   return (
-    <div className="app">
+    <div className={sidebarOpen ? "app sidebar-open" : "app"}>
       <ChannelList
         channels={channels ?? []}
         activeId={activeId}
-        onSelect={setActiveId}
+        onSelect={(id) => {
+          setActiveId(id);
+          setSidebarOpen(false);
+        }}
         onCreate={async (name) => {
           const id = await createChannel({ name });
           setActiveId(id);
+          setSidebarOpen(false);
         }}
+        displayName={displayName}
+        onSignOut={signOut}
+      />
+      <div
+        className="backdrop"
+        onClick={() => setSidebarOpen(false)}
+        aria-hidden="true"
       />
       <main className="main">
         {activeChannel ? (
@@ -222,23 +269,12 @@ export default function App() {
             channelId={activeChannel._id}
             channelName={activeChannel.name}
             displayName={displayName}
+            onToggleSidebar={() => setSidebarOpen((open) => !open)}
           />
         ) : (
           <div className="loading">Loading channels…</div>
         )}
       </main>
-      <div className="user-badge">
-        Signed in as <strong>{displayName}</strong>
-        <button
-          className="signout"
-          onClick={() => {
-            localStorage.removeItem(NAME_KEY);
-            setDisplayName(null);
-          }}
-        >
-          Sign out
-        </button>
-      </div>
     </div>
   );
 }
